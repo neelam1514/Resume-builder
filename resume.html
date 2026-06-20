@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Interactive Resume Builder</title>
+    <style>
+        /* CSS Variables for Dynamic Themes */
+        :root {
+            --primary-color: #1a365d;
+            --text-dark: #2d3748;
+            --text-muted: #718096;
+            --bg-light: #f8fafc;
+            --border-color: #e2e8f0;
+        }
+
+        /* Global Reset */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        /* Form Layout Panel */
+        .form-section {
+            width: 45%;
+            background-color: #ffffff;
+            padding: 30px;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .form-section h2 {
+            margin-bottom: 20px;
+            color: #1a365d;
+        }
+
+        .form-group {
+            background: var(--bg-light);
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .form-group h3 {
+            margin-bottom: 12px;
+            font-size: 1.1rem;
+            color: #2b6cb0;
+        }
+
+        /* Theme Picker Panel */
+        .theme-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        .theme-dot {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            border: 2px solid #fff;
+            box-shadow: 0 0 4px rgba(0,0,0,0.3);
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 8px 12px;
+            margin-top: 4px;
+            border: 1px solid #cbd5e0;
+            border-radius: 4px;
+            font-size: 0.9rem;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #3182ce;
+        }
+
+        /* Dynamic Item Arrays Buttons */
+        .repeater-item {
+            border-bottom: 1px dashed #cbd5e0;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            position: relative;
+        }
+        .repeater-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .btn-add {
+            background-color: #2b6cb0;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .btn-remove {
+            background-color: #e53e3e;
+            color: white;
+            border: none;
+            padding: 4px 8px;
+            font-size: 0.75rem;
+            border-radius: 4px;
+            cursor: pointer;
+            position: absolute;
+            right: 0;
+            top: 0;
+        }
+
+        .print-btn {
+            width: 100%;
+            padding: 12px;
+            background-color: #2b6cb0;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 15px;
+        }
+        .print-btn:hover {
+            background-color: #1a365d;
+        }
+
+        /* Assignment Footer */
+        .assignment-footer {
+            margin-top: 35px;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            text-align: center;
+        }
+        .assignment-footer p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+        }
+        .hero-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background-color: #e53e3e;
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        /* Live Preview Layout Frame (Right Side) */
+        .preview-section {
+            width: 55%;
+            background-color: #cbd5e1;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            overflow-y: auto;
+            padding: 40px 20px;
+        }
+
+        /* A4 Simulation Layout Paper */
+        .resume-paper {
+            background-color: #ffffff;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 25mm 20mm;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+            color: var(--text-dark);
+        }
+
+        .resume-header {
+            text-align: center;
+        }
+        .resume-header h1 {
+            font-size: 26px;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: color 0.2s;
+        }
+        .resume-header .title {
+            font-size: 16px;
+            color: #4a5568;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+        .contact-info {
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .divider {
+            margin: 15px 0;
+            border: 0;
+            border-top: 2px solid var(--primary-color);
+            transition: border-color 0.2s;
+        }
+
+        .resume-section {
+            margin-bottom: 20px;
+        }
+        .resume-section h3 {
+            font-size: 14px;
+            color: var(--primary-color);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 3px;
+            transition: color 0.2s;
+        }
+        .resume-section p, .desc {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #4a5568;
+            white-space: pre-line; /* preserves text area line breaks */
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+        }
+        .company {
+            font-size: 13px;
+            font-style: italic;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+        .experience-item, .education-item {
+            margin-bottom: 12px;
+        }
+
+        .skills-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            list-style: none;
+        }
+        .skills-list li {
+            background-color: #edf2f7;
+            color: var(--text-dark);
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+
+        /* Print Settings */
+        @media print {
+            body { background-color: #fff; }
+            .no-print { display: none !important; }
+            .preview-section { width: 100%; background-color: transparent; padding: 0; overflow: visible; }
+            .resume-paper { box-shadow: none; padding: 0; width: 100%; min-height: auto; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="form-section no-print">
+            <div>
+                <h2>Resume Builder</h2>
+                
+                <div class="form-group">
+                    <h3>Choose Layout Palette Theme</h3>
+                    <div class="theme-selector">
+                        <div class="theme-dot" style="background-color: #1a365d;" onclick="changeTheme('#1a365d')"></div>
+                        <div class="theme-dot" style="background-color: #0d9488;" onclick="changeTheme('#0d9488')"></div>
+                        <div class="theme-dot" style="background-color: #1f2937;" onclick="changeTheme('#1f2937')"></div>
+                        <div class="theme-dot" style="background-color: #059669;" onclick="changeTheme('#059669')"></div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <h3>Personal Details</h3>
+                    <label>Full Name</label>
+                    <input type="text" id="input-name" placeholder="John Doe" oninput="updateHeader()">
+                    <label>Professional Title</label>
+                    <input type="text" id="input-title" placeholder="Software Engineer" oninput="updateHeader()">
+                    <label>Email</label>
+                    <input type="text" id="input-email" placeholder="johndoe@example.com" oninput="updateHeader()">
+                    <label>Phone</label>
+                    <input type="text" id="input-phone" placeholder="(123) 456-7890" oninput="updateHeader()">
+                </div>
+
+                <div class="form-group">
+                    <h3>Profile Summary</h3>
+                    <textarea id="input-summary" rows="3" placeholder="Briefly describe your goals..." oninput="updateSummary()"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <h3>Work Experience</h3>
+                    <div id="experience-fields-container">
+                        <div class="repeater-item" data-index="0">
+                            <label>Company Name & Location</label>
+                            <input type="text" class="exp-company" placeholder="Tech Corp, NYC" oninput="renderExperience()">
+                            <label>Job Title</label>
+                            <input type="text" class="exp-role" placeholder="Senior Developer" oninput="renderExperience()">
+                            <label>Duration</label>
+                            <input type="text" class="exp-duration" placeholder="Jan 2023 - Present" oninput="renderExperience()">
+                            <label>Description</label>
+                            <textarea class="exp-desc" rows="2" placeholder="Handled software deployment..." oninput="renderExperience()"></textarea>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-add" onclick="addExperienceField()">+ Add Job Position</button>
+                </div>
+
+                <div class="form-group">
+                    <h3>Education</h3>
+                    <div id="education-fields-container">
+                        <div class="repeater-item" data-index="0">
+                            <label>School / University</label>
+                            <input type="text" class="edu-school" placeholder="State University" oninput="renderEducation()">
+                            <label>Degree & Major</label>
+                            <input type="text" class="edu-degree" placeholder="B.S. Computer Science" oninput="renderEducation()">
+                            <label>Graduation Year</label>
+                            <input type="text" class="edu-year" placeholder="2022" oninput="renderEducation()">
+                        </div>
+                    </div>
+                    <button type="button" class="btn-add" onclick="addEducationField()">+ Add Education</button>
+                </div>
+
+                <div class="form-group">
+                    <h3>Skills</h3>
+                    <label>Skills (Comma separated)</label>
+                    <input type="text" id="input-skills" placeholder="JavaScript, Python, AWS, SQL" oninput="updateSkills()">
+                </div>
+
+                <button onclick="window.print()" class="print-btn">Download PDF / Print Resume</button>
+            </div>
+
+            <div class="assignment-footer">
+                <p>Developed by: <strong>[Your Full Name]</strong> (<a href="mailto:your.email@example.com">[your.email@example.com]</a>)</p>
+                <a href="https://digitalheroesco.com" target="_blank" class="hero-btn">Built for Digital Heroes</a>
+            </div>
+        </div>
+
+        <div class="preview-section">
+            <div class="resume-paper" id="resume">
+                <header class="resume-header">
+                    <h1 id="view-name">Your Name</h1>
+                    <p id="view-title" class="title">Professional Title</p>
+                    <div class="contact-info">
+                        <span id="view-email">email@example.com</span> | 
+                        <span id="view-phone">(123) 456-7890</span>
+                    </div>
+                </header>
+
+                <hr class="divider">
+
+                <section class="resume-section">
+                    <h3>Professional Summary</h3>
+                    <p id="view-summary">Your professional summary will appear here dynamically as you type.</p>
+                </section>
+
+                <section class="resume-section">
+                    <h3>Work Experience</h3>
+                    <div id="preview-experience-container">
+                        <div class="experience-item">
+                            <div class="row"><strong>Job Title</strong><span class="date">Duration</span></div>
+                            <div class="company">Company & Location</div>
+                            <p class="desc">Job description details will display here.</p>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="resume-section">
+                    <h3>Education</h3>
+                    <div id="preview-education-container">
+                        <div class="education-item">
+                            <div class="row"><strong>Degree & Major</strong><span class="date">Graduation Year</span></div>
+                            <div class="company">School / University</div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="resume-section">
+                    <h3>Skills</h3>
+                    <ul id="view-skills" class="skills-list">
+                        <li>Skill 1</li>
+                        <li>Skill 2</li>
+                        <li>Skill 3</li>
+                    </ul>
+                </section>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Theme Configuration Function
+        function changeTheme(colorCode) {
+            document.documentElement.style.setProperty('--primary-color', colorCode);
+        }
+
+        // 2. Simple Inputs Tracking
+        function updateHeader() {
+            const nameVal = document.getElementById("input-name").value.trim();
+            const titleVal = document.getElementById("input-title").value.trim();
+            const emailVal = document.getElementById("input-email").value.trim();
+            const phoneVal = document.getElementById("input-phone").value.trim();
+
+            document.getElementById("view-name").textContent = nameVal || "Your Name";
+            document.getElementById("view-title").textContent = titleVal || "Professional Title";
+            document.getElementById("view-email").textContent = emailVal || "email@example.com";
+            document.getElementById("view-phone").textContent = phoneVal || "(123) 456-7890";
+        }
+
+        function updateSummary() {
+            const sumVal = document.getElementById("input-summary").value;
+            document.getElementById("view-summary").innerText = sumVal.trim() || "Your professional summary will appear here dynamically as you type.";
+        }
+
+        // 3. Dynamic Array Field Adders/Removers Logic
+        function addExperienceField() {
+            const container = document.getElementById("experience-fields-container");
+            const newIndex = container.children.length;
+            const itemHtml = `
+                <div class="repeater-item" data-index="${newIndex}">
+                    <button type="button" class="btn-remove" onclick="removeField(this, 'exp')">Remove</button>
+                    <label>Company Name & Location</label>
+                    <input type="text" class="exp-company" placeholder="Tech Corp, NYC" oninput="renderExperience()">
+                    <label>Job Title</label>
+                    <input type="text" class="exp-role" placeholder="Senior Developer" oninput="renderExperience()">
+                    <label>Duration</label>
+                    <input type="text" class="exp-duration" placeholder="Jan 2023 - Present" oninput="renderExperience()">
+                    <label>Description</label>
+                    <textarea class="exp-desc" rows="2" placeholder="Handled software deployment..." oninput="renderExperience()"></textarea>
+                </div>`;
+            container.insertAdjacentHTML('beforeend', itemHtml);
+            renderExperience();
+        }
+
+        function addEducationField() {
+            const container = document.getElementById("education-fields-container");
+            const newIndex = container.children.length;
+            const itemHtml = `
+                <div class="repeater-item" data-index="${newIndex}">
+                    <button type="button" class="btn-remove" onclick="removeField(this, 'edu')">Remove</button>
+                    <label>School / University</label>
+                    <input type="text" class="edu-school" placeholder="State University" oninput="renderEducation()">
+                    <label>Degree & Major</label>
+                    <input type="text" class="edu-degree" placeholder="B.S. Computer Science" oninput="renderEducation()">
+                    <label>Graduation Year</label>
+                    <input type="text" class="edu-year" placeholder="2022" oninput="renderEducation()">
+                </div>`;
+            container.insertAdjacentHTML('beforeend', itemHtml);
+            renderEducation();
+        }
+
+        function removeField(btn, type) {
+            btn.parentElement.remove();
+            if(type === 'exp') renderExperience();
+            if(type === 'edu') renderEducation();
+        }
+
+        // 4. Multi-item Render Compilation Loops
+        function renderExperience() {
+            const container = document.getElementById("preview-experience-container");
+            const items = document.querySelectorAll("#experience-fields-container .repeater-item");
+            container.innerHTML = "";
+
+            if(items.length === 0) {
+                container.innerHTML = `<p class="desc">No experience logged.</p>`;
+                return;
+            }
+
+            items.forEach(item => {
+                const company = item.querySelector(".exp-company").value.trim();
+                const role = item.querySelector(".exp-role").value.trim();
+                const duration = item.querySelector(".exp-duration").value.trim();
+                const desc = item.querySelector(".exp-desc").value;
+
+                const expDiv = document.createElement("div");
+                expDiv.className = "experience-item";
+                expDiv.innerHTML = `
+                    <div class="row"><strong>${role || "Job Title"}</strong><span class="date">${duration || "Duration"}</span></div>
+                    <div class="company">${company || "Company & Location"}</div>
+                    <p class="desc">${desc.trim() || "Job description details."}</p>
+                `;
+                container.appendChild(expDiv);
+            });
+        }
+
+        function renderEducation() {
+            const container = document.getElementById("preview-education-container");
+            const items = document.querySelectorAll("#education-fields-container .repeater-item");
+            container.innerHTML = "";
+
+            if(items.length === 0) {
+                container.innerHTML = `<p class="desc">No education fields logged.</p>`;
+                return;
+            }
+
+            items.forEach(item => {
+                const school = item.querySelector(".edu-school").value.trim();
+                const degree = item.querySelector(".edu-degree").value.trim();
+                const year = item.querySelector(".edu-year").value.trim();
+
+                const eduDiv = document.createElement("div");
+                eduDiv.className = "education-item";
+                eduDiv.innerHTML = `
+                    <div class="row"><strong>${degree || "Degree & Major"}</strong><span class="date">${year || "Graduation Year"}</span></div>
+                    <div class="company">${school || "School / University"}</div>
+                `;
+                container.appendChild(eduDiv);
+            });
+        }
+
+        function updateSkills() {
+            const val = document.getElementById("input-skills").value;
+            const view = document.getElementById("view-skills");
+            view.innerHTML = "";
+
+            const skillsArr = val.split(",").map(s => s.trim()).filter(s => s !== "");
+            if(skillsArr.length === 0) {
+                view.innerHTML = "<li>Skill 1</li><li>Skill 2</li><li>Skill 3</li>";
+                return;
+            }
+            skillsArr.forEach(skill => {
+                const li = document.createElement("li");
+                li.textContent = skill;
+                view.appendChild(li);
+            });
+        }
+    </script>
+</body>
+</html>
